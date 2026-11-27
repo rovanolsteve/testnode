@@ -1,6 +1,8 @@
 import express from "express";
+import morgan from "morgan";
 
 const app = express();
+app.use(morgan("dev"));
 const PORT = 3000;
 
 // Permet de lire les données JSON envoyées dans les requêtes
@@ -27,9 +29,8 @@ app.listen(PORT, () => {
   console.log(`Serveur démarré sur http://localhost:${PORT}`);
 });
 
-app.get("/health", (req, res) => {
-  res.status(200).json({ status: "ok" });
-});
+
+
 
 app.get("/api/hives", (req, res) => {
   const siteId = req.query.site_id;
@@ -53,4 +54,41 @@ app.get("/api/hives/:id", (req, res) => {
   }
 
   res.status(200).json(hive);
+});
+
+
+// Ajouter une mesure à une ruche
+app.post("/api/hives/:id/measures", (req, res) => {
+  const hiveId = req.params.id;
+
+  const hive = hives.find(h => h.id === hiveId);
+
+  if (!hive) {
+    return res.status(404).json({
+      error: "Ruche introuvable"
+    });
+  }
+
+  const measure = req.body;
+
+  if (!measure.timestamp || measure.weight_kg === undefined) {
+    return res.status(400).json({
+      error: "timestamp et weight_kg sont obligatoires"
+    });
+  }
+
+  if (measure.hive_id && measure.hive_id !== hiveId) {
+    return res.status(400).json({
+      error: "Le hive_id ne correspond pas à la ruche demandée"
+    });
+  }
+
+  const newMeasure = {
+    ...measure,
+    hive_id: hiveId
+  };
+
+  measures.push(newMeasure);
+
+  res.status(201).json(newMeasure);
 });
