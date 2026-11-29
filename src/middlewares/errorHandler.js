@@ -1,4 +1,6 @@
+
 import { sendProblem } from "../utils/problem.js";
+import { NotFoundError, ValidationError } from "../errors.js";
 
 // Gère les routes inconnues
 export function notFoundHandler(req, res) {
@@ -9,7 +11,7 @@ export function notFoundHandler(req, res) {
   );
 }
 
-// Gère les erreurs non traitées
+// Gère les erreurs
 export function errorHandler(err, req, res, next) {
   if (err.type === "entity.parse.failed") {
     return sendProblem(
@@ -19,6 +21,14 @@ export function errorHandler(err, req, res, next) {
     );
   }
 
+  if (err instanceof NotFoundError) {
+    return sendProblem(res, 404, err.message);
+  }
+
+  if (err instanceof ValidationError) {
+    return sendProblem(res, 400, err.message);
+  }
+
   console.error(err);
-  sendProblem(res, 500, "Une erreur interne est survenue.");
+  return sendProblem(res, 500, "Une erreur interne est survenue.");
 }
