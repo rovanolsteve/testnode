@@ -1,23 +1,56 @@
-
 import { createApp } from "./app.js";
 import { config } from "./config.js";
+import { createPool } from "./db.js";
 
-import { createHivesRepository } from "./repositories/memory/hives.repository.js";
-import { createMeasuresRepository } from "./repositories/memory/measures.repository.js";
-import { createInspectionsRepository } from "./repositories/memory/inspections.repository.js";
+// Dépôts mémoire
+import { createHivesRepository as createMemoryHivesRepository } from "./repositories/memory/hives.repository.js";
+import { createMeasuresRepository as createMemoryMeasuresRepository } from "./repositories/memory/measures.repository.js";
+import { createInspectionsRepository as createMemoryInspectionsRepository } from "./repositories/memory/inspections.repository.js";
 
-const hivesRepository = createHivesRepository();
-const measuresRepository = createMeasuresRepository();
-const inspectionsRepository = createInspectionsRepository();
+// Dépôts PostgreSQL
+import { createHivesRepository as createPostgresHivesRepository } from "./repositories/postgres/hives.repository.js";
+import { createMeasuresRepository as createPostgresMeasuresRepository } from "./repositories/postgres/measures.repository.js";
+import { createInspectionsRepository as createPostgresInspectionsRepository } from "./repositories/postgres/inspections.repository.js";
 
-const app = createApp({
-  hivesRepository,
-  measuresRepository,
-  inspectionsRepository
-});
+async function startServer() {
+  let pool = null;
 
-app.listen(config.port, () => {
-  console.log(
-    `Serveur démarré sur http://localhost:${config.port}`
-  );
+  let hivesRepository;
+  let measuresRepository;
+  let inspectionsRepository;
+
+  if (config.storage === "postgres") {
+    pool = createPool();
+
+    await pool.query("SELECT 1");
+
+    hivesRepository = createPostgresHivesRepository(pool);
+    measuresRepository = createPostgresMeasuresRepository(pool);
+    inspectionsRepository = createPostgresInspectionsRepository(pool);
+
+    console.log("Connexion à PostgreSQL réussie.");
+  } else {
+    hivesRepository = createMemoryHivesRepository();
+    measuresRepository = createMemoryMeasuresRepository();
+    inspectionsRepository = createMemoryInspectionsRepository();
+
+    console.log("Stockage mémoire activé.");
+  }
+
+  const app = createApp({
+    hivesRepository,
+    measuresRepository,
+    inspectionsRepository
+  });
+
+  app.listen(config.port, () => {
+    console.log(
+      `Serveur démarré sur http://localhost:${config.port}`
+    );
+  });
+}
+
+startServer().catch(error => {
+  console.error("Erreur au démarrage du serveur :", error);
+  process.exit(1);
 });

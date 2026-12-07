@@ -1,6 +1,5 @@
-
 import { sendProblem } from "../utils/problem.js";
-import { NotFoundError, ValidationError } from "../errors.js";
+import { AppError } from "../errors.js";
 
 // Gère les routes inconnues
 export function notFoundHandler(req, res) {
@@ -13,6 +12,12 @@ export function notFoundHandler(req, res) {
 
 // Gère les erreurs
 export function errorHandler(err, req, res, next) {
+  // Erreurs applicatives
+  if (err instanceof AppError) {
+    return sendProblem(res, err.status, err.message);
+  }
+
+  // JSON mal formé
   if (err.type === "entity.parse.failed") {
     return sendProblem(
       res,
@@ -21,14 +26,30 @@ export function errorHandler(err, req, res, next) {
     );
   }
 
-  if (err instanceof NotFoundError) {
-    return sendProblem(res, 404, err.message);
+  // Corps de requête trop volumineux
+  if (err.type === "entity.too.large") {
+    return sendProblem(
+      res,
+      413,
+      "Le contenu de la requête est trop volumineux."
+    );
   }
 
-  if (err instanceof ValidationError) {
-    return sendProblem(res, 400, err.message);
+  // Doublon PostgreSQL
+  if (err.code === "23505") {
+    return sendProblem(res, 409, "Cette ressource existe déjà.");
   }
 
+  // Autres erreurs PostgreSQL liées aux données
+  if (["23503", "23514", "22P02"].includes(err.code)) {
+    return sendProblem(
+      res,
+      400,
+      "Les données fournies sont invalides."
+    );
+  }
+
+  // Erreur inconnue
   console.error(err);
   return sendProblem(res, 500, "Une erreur interne est survenue.");
 }

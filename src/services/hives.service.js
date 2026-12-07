@@ -1,18 +1,15 @@
-
 import { NotFoundError } from "../errors.js";
 
 export function createHivesService({ hivesRepository }) {
   return {
-    list(siteId) {
-      const hives = hivesRepository.findAll();
-
-      return siteId
-        ? hives.filter(hive => hive.site_id === siteId)
-        : hives;
+    async list(siteId) {
+      return hivesRepository.findAll(
+        siteId ? { site_id: siteId } : {}
+      );
     },
 
-    getById(id) {
-      const hive = hivesRepository.findById(id);
+    async getById(id) {
+      const hive = await hivesRepository.findById(id);
 
       if (!hive) {
         throw new NotFoundError("Ruche introuvable.");

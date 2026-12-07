@@ -1,40 +1,66 @@
-
 import { test } from "node:test";
 import assert from "node:assert/strict";
+
 import { createMeasuresService } from "../src/services/measures.service.js";
-import { ValidationError } from "../src/errors.js";
+import { ValidationError, NotFoundError } from "../src/errors.js";
 
-test("refuse un poids hors de sa plage physique", async () => {
-  const stored = [];
+const validMeasure = {
+  timestamp: "2026-11-29T10:00:00Z",
+  weight_kg: 36.8
+};
 
-  const hivesService = {
-    getById(id) {
-      return { id };
-    }
-  };
+function createFakeMeasuresRepository() {
+  return {
+    added: [],
 
-  const measuresRepository = {
-    create(measure) {
-      stored.push(measure);
+    async create(measure) {
+      this.added.push(measure);
       return measure;
-    },
-    findByHiveId(hiveId) {
-      return stored.filter(measure => measure.hive_id === hiveId);
     }
   };
+}
+
+const fakeHivesService = {
+  async getById(id) {
+    if (id !== "SN-CASA-001") {
+      throw new NotFoundError("Ruche introuvable.");
+    }
+
+    return { id };
+  }
+};
+
+test("refuse une mesure lorsque la ruche n'existe pas", async () => {
+  const measuresRepository = createFakeMeasuresRepository();
 
   const service = createMeasuresService({
-    hivesService,
+    hivesService: fakeHivesService,
     measuresRepository
   });
 
   await assert.rejects(
-    async () => service.add("SN-CASA-001", {
-      timestamp: "2026-11-29T10:00:00Z",
-      weight_kg: 500
+    service.add("SN-INCONNUE", validMeasure),
+    NotFoundError
+  );
+
+  assert.equal(measuresRepository.added.length, 0);
+});
+
+test("refuse une trame qui désigne une autre ruche que le chemin", async () => {
+  const measuresRepository = createFakeMeasuresRepository();
+
+  const service = createMeasuresService({
+    hivesService: fakeHivesService,
+    measuresRepository
+  });
+
+  await assert.rejects(
+    service.add("SN-CASA-001", {
+      ...validMeasure,
+      hive_id: "SN-CASA-002"
     }),
     ValidationError
   );
 
-  assert.equal(stored.length, 0);
+  assert.equal(measuresRepository.added.length, 0);
 });

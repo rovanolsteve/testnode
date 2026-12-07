@@ -9,9 +9,11 @@ const hives = [
 
 export function createHivesRepository() {
   return {
-    findAll() {
-      return hives;
-    },
+   findAll({ site_id } = {}) {
+  return site_id
+    ? hives.filter(hive => hive.site_id === site_id)
+    : hives;
+},
 
     findById(id) {
       return hives.find(hive => hive.id === id);

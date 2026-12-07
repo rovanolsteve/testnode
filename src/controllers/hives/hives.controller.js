@@ -1,80 +1,52 @@
-
 export function createHivesController({
   hivesService,
   measuresService,
   inspectionsService
 }) {
   return {
-    listHives(req, res, next) {
-      try {
-        res.status(200).json(
-          hivesService.list(req.query.site_id)
-        );
-      } catch (error) {
-        next(error);
-      }
+    async listHives(req, res) {
+      const hives = await hivesService.list(req.validated.site_id);
+      res.status(200).json(hives);
     },
 
-    getHive(req, res, next) {
-      try {
-        res.status(200).json(
-          hivesService.getById(req.params.id)
-        );
-      } catch (error) {
-        next(error);
-      }
+    async getHive(req, res) {
+      const hive = await hivesService.getById(req.params.id);
+      res.status(200).json(hive);
     },
 
-    addMeasure(req, res, next) {
-      try {
-        const measure = measuresService.add(
-          req.params.id,
-          req.body
-        );
+    async addMeasure(req, res) {
+      const measure = await measuresService.add(
+        req.params.id,
+        req.validated
+      );
 
-        res.status(201).json(measure);
-      } catch (error) {
-        next(error);
-      }
+      res.status(201).json(measure);
     },
 
-    listMeasures(req, res, next) {
-      try {
-        const { limit, offset } = req.query;
+    async listMeasures(req, res) {
+      const { limit, offset } = req.validated;
 
-        const result = measuresService.list(
-          req.params.id,
-          limit === undefined ? 50 : Number(limit),
-          offset === undefined ? 0 : Number(offset)
-        );
+      const result = await measuresService.list(
+        req.params.id,
+        limit,
+        offset
+      );
 
-        res.status(200).json(result);
-      } catch (error) {
-        next(error);
-      }
+      res.status(200).json(result);
     },
 
-    listInspections(req, res, next) {
-      try {
-        res.status(200).json(
-          inspectionsService.list(req.params.id)
-        );
-      } catch (error) {
-        next(error);
-      }
+    async listInspections(req, res) {
+      const inspections = await inspectionsService.list(req.params.id);
+      res.status(200).json(inspections);
     },
 
-    addInspection(req, res, next) {
-      try {
-        const inspection = inspectionsService.add(
-          req.params.id,
-          req.body
-        );
+    async addInspection(req, res) {
+      const inspection = await inspectionsService.add(
+        req.params.id,
+        req.validated
+      );
 
-        res.status(201).json(inspection);
-      } catch (error) {
-        next(error);
-      }
+      res.status(201).json(inspection);
     }
   };
 }
