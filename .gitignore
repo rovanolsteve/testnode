@@ -2,3 +2,5 @@ node_modules/
 .env
 *.log
 data/*_30j.ndjson
+# Dependencies
+node_modules/

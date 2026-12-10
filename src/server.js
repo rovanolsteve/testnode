@@ -2,6 +2,9 @@ import { createApp } from "./app.js";
 import { config } from "./config.js";
 import { createPool } from "./db.js";
 
+// Dépôt utilisateurs PostgreSQL
+import { createUsersRepository as createPostgresUsersRepository } from "./repositories/postgres/users.repository.js";
+
 // Dépôts mémoire
 import { createHivesRepository as createMemoryHivesRepository } from "./repositories/memory/hives.repository.js";
 import { createMeasuresRepository as createMemoryMeasuresRepository } from "./repositories/memory/measures.repository.js";
@@ -18,6 +21,7 @@ async function startServer() {
   let hivesRepository;
   let measuresRepository;
   let inspectionsRepository;
+  let usersRepository;
 
   if (config.storage === "postgres") {
     pool = createPool();
@@ -27,6 +31,7 @@ async function startServer() {
     hivesRepository = createPostgresHivesRepository(pool);
     measuresRepository = createPostgresMeasuresRepository(pool);
     inspectionsRepository = createPostgresInspectionsRepository(pool);
+    usersRepository = createPostgresUsersRepository(pool);
 
     console.log("Connexion à PostgreSQL réussie.");
   } else {
@@ -40,7 +45,9 @@ async function startServer() {
   const app = createApp({
     hivesRepository,
     measuresRepository,
-    inspectionsRepository
+    inspectionsRepository,
+    usersRepository,
+    auth: config.auth
   });
 
   app.listen(config.port, () => {

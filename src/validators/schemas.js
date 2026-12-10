@@ -3,7 +3,7 @@ import Joi from "joi";
 // Validation de la pagination
 export const paginationSchema = Joi.object({
   limit: Joi.number().integer().min(1).max(500).default(50),
-  offset: Joi.number().integer().min(0).default(0),
+  offset: Joi.number().integer().min(0).default(0)
 });
 
 // Validation des mesures
@@ -18,12 +18,12 @@ export const measureSchema = Joi.object({
   temp_external_c: Joi.number().min(-20).max(60).allow(null),
   humidity_pct: Joi.number().integer().min(0).max(100).allow(null),
   acoustic_activity_score: Joi.number().min(0).max(1).allow(null),
-  battery_pct: Joi.number().integer().min(0).max(100).allow(null),
+  battery_pct: Joi.number().integer().min(0).max(100).allow(null)
 });
 
 // Validation des paramètres de recherche des ruches
 export const hivesQuerySchema = Joi.object({
-  site_id: Joi.string(),
+  site_id: Joi.string()
 });
 
 // Validation des inspections
@@ -35,5 +35,40 @@ export const inspectionSchema = Joi.object({
     .valid("forte", "normale", "faible", "morte")
     .required(),
   queen_present: Joi.boolean().allow(null),
-  observations: Joi.string().max(2000).allow("", null),
+  observations: Joi.string().max(2000).allow("", null)
+});
+
+// Validation de la connexion
+export const loginSchema = Joi.object({
+  email: Joi.string()
+    .email({ tlds: { allow: false } })
+    .required(),
+  password: Joi.string().required()
+});
+
+// Validation de l'inscription
+export const registerSchema = Joi.object({
+  email: Joi.string()
+    .email({ tlds: { allow: false } })
+    .required(),
+
+  password: Joi.string()
+    .min(12)
+    .max(72)
+    .required(),
+
+  role: Joi.string()
+    .valid("apiculteur", "coordinateur", "gestionnaire", "admin")
+    .required(),
+
+  site_id: Joi.when("role", {
+    is: Joi.valid("apiculteur", "coordinateur"),
+    then: Joi.string().required(),
+    otherwise: Joi.forbidden()
+  })
+});
+
+// Validation du renouvellement du token
+export const refreshSchema = Joi.object({
+  refreshToken: Joi.string().required()
 });

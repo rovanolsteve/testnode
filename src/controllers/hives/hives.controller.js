@@ -5,17 +5,26 @@ export function createHivesController({
 }) {
   return {
     async listHives(req, res) {
-      const hives = await hivesService.list(req.validated.site_id);
+      const hives = await hivesService.list(
+        req.user,
+        req.validated
+      );
+
       res.status(200).json(hives);
     },
 
     async getHive(req, res) {
-      const hive = await hivesService.getById(req.params.id);
+      const hive = await hivesService.getById(
+        req.user,
+        req.params.id
+      );
+
       res.status(200).json(hive);
     },
 
     async addMeasure(req, res) {
       const measure = await measuresService.add(
+        req.user,
         req.params.id,
         req.validated
       );
@@ -27,6 +36,7 @@ export function createHivesController({
       const { limit, offset } = req.validated;
 
       const result = await measuresService.list(
+        req.user,
         req.params.id,
         limit,
         offset
@@ -36,12 +46,17 @@ export function createHivesController({
     },
 
     async listInspections(req, res) {
-      const inspections = await inspectionsService.list(req.params.id);
+      const inspections = await inspectionsService.list(
+        req.user,
+        req.params.id
+      );
+
       res.status(200).json(inspections);
     },
 
     async addInspection(req, res) {
       const inspection = await inspectionsService.add(
+        req.user,
         req.params.id,
         req.validated
       );

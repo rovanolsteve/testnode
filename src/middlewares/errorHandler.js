@@ -1,5 +1,5 @@
 import { sendProblem } from "../utils/problem.js";
-import { AppError } from "../errors.js";
+import { AppError, UnauthorizedError, ForbiddenError } from "../errors.js";
 
 // Gère les routes inconnues
 export function notFoundHandler(req, res) {
@@ -12,7 +12,20 @@ export function notFoundHandler(req, res) {
 
 // Gère les erreurs
 export function errorHandler(err, req, res, next) {
-  // Erreurs applicatives
+  // Erreurs d'authentification et d'autorisation
+  if (err instanceof UnauthorizedError || err instanceof ForbiddenError) {
+    console.warn(
+      `[accès refusé] ${req.method} ${req.originalUrl} - ${err.status} - ${err.message}`
+    );
+
+    if (err.status === 401) {
+      res.set("WWW-Authenticate", 'Bearer realm="queenbee"');
+    }
+
+    return sendProblem(res, err.status, err.message);
+  }
+
+  // Autres erreurs applicatives
   if (err instanceof AppError) {
     return sendProblem(res, err.status, err.message);
   }

@@ -5,9 +5,9 @@ export function createMeasuresService({
   measuresRepository
 }) {
   return {
-    async add(hiveId, measure) {
-      // Vérifier que la ruche existe
-      await hivesService.getById(hiveId);
+    async add(user, hiveId, measure) {
+      // Vérifier que l'utilisateur peut accéder à cette ruche
+      await hivesService.getById(user, hiveId);
 
       // Vérifier que le hive_id correspond à la ruche demandée
       if (measure.hive_id && measure.hive_id !== hiveId) {
@@ -21,12 +21,12 @@ export function createMeasuresService({
         hive_id: hiveId
       };
 
-      return await measuresRepository.create(newMeasure);
+      return measuresRepository.create(newMeasure);
     },
 
-    async list(hiveId, limit = 50, offset = 0) {
-      // Vérifier que la ruche existe
-      await hivesService.getById(hiveId);
+    async list(user, hiveId, limit = 50, offset = 0) {
+      // Vérifier les droits d'accès à la ruche
+      await hivesService.getById(user, hiveId);
 
       const items = await measuresRepository.findByHiveId(
         hiveId,

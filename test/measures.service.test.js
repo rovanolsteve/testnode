@@ -9,6 +9,12 @@ const validMeasure = {
   weight_kg: 36.8
 };
 
+const testUser = {
+  id: "550e8400-e29b-41d4-a716-446655440000",
+  role: "admin",
+  site_id: null
+};
+
 function createFakeMeasuresRepository() {
   return {
     added: [],
@@ -21,7 +27,7 @@ function createFakeMeasuresRepository() {
 }
 
 const fakeHivesService = {
-  async getById(id) {
+  async getById(user, id) {
     if (id !== "SN-CASA-001") {
       throw new NotFoundError("Ruche introuvable.");
     }
@@ -39,7 +45,7 @@ test("refuse une mesure lorsque la ruche n'existe pas", async () => {
   });
 
   await assert.rejects(
-    service.add("SN-INCONNUE", validMeasure),
+    service.add(testUser, "SN-INCONNUE", validMeasure),
     NotFoundError
   );
 
@@ -55,7 +61,7 @@ test("refuse une trame qui désigne une autre ruche que le chemin", async () => 
   });
 
   await assert.rejects(
-    service.add("SN-CASA-001", {
+    service.add(testUser, "SN-CASA-001", {
       ...validMeasure,
       hive_id: "SN-CASA-002"
     }),
