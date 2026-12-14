@@ -11,9 +11,11 @@ import { createAuthService } from "./services/auth.service.js";
 
 import { createHivesController } from "./controllers/hives/hives.controller.js";
 import { createAuthController } from "./controllers/auth/auth.controller.js";
+import { createInspectionsController } from "./controllers/inspections/inspections.controller.js";
 
 import { createHivesRouter } from "./routes/hives/hives.router.js";
 import { createAuthRouter } from "./routes/auth/auth.router.js";
+import { createInspectionsRouter } from "./routes/inspections/inspections.router.js";
 
 export function createApp({
   hivesRepository,
@@ -54,15 +56,30 @@ export function createApp({
     inspectionsRepository
   });
 
-  const controller = createHivesController({
+  // Contrôleurs
+  const hivesController = createHivesController({
     hivesService,
     measuresService,
     inspectionsService
   });
 
+  const inspectionsController = createInspectionsController({
+    inspectionsService
+  });
+
+  // Routes des ruches
   app.use(
     "/api/hives",
-    createHivesRouter(controller, { requireAuth, requireRole })
+    createHivesRouter(hivesController, { requireAuth, requireRole })
+  );
+
+  // Route de synchronisation des inspections
+  app.use(
+    "/api/inspections",
+    createInspectionsRouter({
+      controller: inspectionsController,
+      requireAuth
+    })
   );
 
   app.use(notFoundHandler);

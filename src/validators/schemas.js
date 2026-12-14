@@ -1,4 +1,27 @@
+
 import Joi from "joi";
+
+// Champs communs de validation des inspections
+const inspectionFields = {
+  id: Joi.string().guid().required(),
+
+  hive_id: Joi.string(),
+
+  inspected_at: Joi.date()
+    .iso()
+    .max("now")
+    .required(),
+
+  colony_status: Joi.string()
+    .valid("forte", "normale", "faible", "morte")
+    .required(),
+
+  queen_present: Joi.boolean().allow(null),
+
+  observations: Joi.string()
+    .max(2000)
+    .allow("", null)
+};
 
 // Validation de la pagination
 export const paginationSchema = Joi.object({
@@ -26,16 +49,22 @@ export const hivesQuerySchema = Joi.object({
   site_id: Joi.string()
 });
 
-// Validation des inspections
-export const inspectionSchema = Joi.object({
-  id: Joi.string().guid().required(),
-  hive_id: Joi.string(),
-  inspected_at: Joi.date().iso().max("now").required(),
-  colony_status: Joi.string()
-    .valid("forte", "normale", "faible", "morte")
-    .required(),
-  queen_present: Joi.boolean().allow(null),
-  observations: Joi.string().max(2000).allow("", null)
+// Validation d'une inspection
+export const inspectionSchema = Joi.object(inspectionFields);
+
+// Validation d'un lot de synchronisation
+export const syncSchema = Joi.object({
+  inspections: Joi.array()
+    .items(
+      Joi.object({
+        ...inspectionFields,
+        hive_id: Joi.string().required(),
+        version: Joi.number().integer().min(1)
+      })
+    )
+    .min(1)
+    .max(500)
+    .required()
 });
 
 // Validation de la connexion

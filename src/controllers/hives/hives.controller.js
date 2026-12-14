@@ -23,13 +23,15 @@ export function createHivesController({
     },
 
     async addMeasure(req, res) {
-      const measure = await measuresService.add(
+      const result = await measuresService.add(
         req.user,
         req.params.id,
         req.validated
       );
 
-      res.status(201).json(measure);
+      res
+        .status(result.created ? 201 : 200)
+        .json(result.measure);
     },
 
     async listMeasures(req, res) {
@@ -55,13 +57,15 @@ export function createHivesController({
     },
 
     async addInspection(req, res) {
-      const inspection = await inspectionsService.add(
+      const result = await inspectionsService.add(
         req.user,
         req.params.id,
         req.validated
       );
 
-      res.status(201).json(inspection);
+      res
+        .status(result.created ? 201 : 200)
+        .json(result.inspection);
     }
   };
 }

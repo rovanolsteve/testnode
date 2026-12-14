@@ -1,0 +1,36 @@
+{
+    "inspections":  [
+                        {
+                            "id":  "64dcfcd6-7f2e-4616-aa9b-20d7dee8b38f",
+                            "observations":  "Premiere inspection",
+                            "colony_status":  "forte",
+                            "queen_present":  true,
+                            "hive_id":  "SN-CASA-001",
+                            "inspected_at":  "2026-12-13T23:05:05.3419281Z"
+                        },
+                        {
+                            "id":  "6cffd9b0-d471-45fb-aba2-0843ba9344cd",
+                            "observations":  "Deuxieme inspection",
+                            "colony_status":  "normale",
+                            "queen_present":  true,
+                            "hive_id":  "SN-CASA-002",
+                            "inspected_at":  "2026-12-13T23:05:05.3419281Z"
+                        },
+                        {
+                            "id":  "0f65e2eb-b5a3-4dfd-b1c2-648b54270038",
+                            "observations":  "Troisieme inspection",
+                            "colony_status":  "faible",
+                            "queen_present":  false,
+                            "hive_id":  "SN-CASA-003",
+                            "inspected_at":  "2026-12-13T23:05:05.3419281Z"
+                        },
+                        {
+                            "id":  "121940e8-a059-4e8f-a4d7-05a667bab7a8",
+                            "observations":  "Test ruche inexistante",
+                            "colony_status":  "forte",
+                            "queen_present":  true,
+                            "hive_id":  "SN-CASA-999",
+                            "inspected_at":  "2026-12-13T23:05:05.3419281Z"
+                        }
+                    ]
+}
